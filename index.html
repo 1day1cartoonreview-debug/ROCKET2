@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>누리호</title>
+<style>
+  body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #101336; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    font-family: Arial, sans-serif; color: white; position: relative;
+  }
+  #canvas {
+    background: radial-gradient(ellipse at center, #1b264f 0%, #0d1b2a 100%);
+    border-radius: 12px;
+    box-shadow: 0 0 30px 10px #0d183f inset;
+    display: block;
+    margin-top: 20px;
+  }
+  .buttons {
+    margin: 15px;
+  }
+  button {
+    background-color: #2056a3; border: none; color: #fff; font-weight: 700;
+    padding: 12px 24px; border-radius: 6px; cursor: pointer;
+    margin: 0 8px; font-size: 18px; user-select: none;
+  }
+  button:hover {
+    background-color: #3f7ed5;
+  }
+  .clap {
+    position: absolute;
+    font-size: 32px;
+    animation: flyUp 2.4s forwards;
+    pointer-events: none;
+    user-select: none;
+    user-drag: none;
+  }
+  @keyframes flyUp {
+    0% {opacity: 1; transform: translateY(0) scale(1);}
+    100% {opacity: 0; transform: translateY(-180px) scale(1.4);}
+  }
+</style>
+</head>
+<body>
+  <canvas id="canvas" width="500" height="800"></canvas>
+  <div class="buttons">
+    <button id="startBtn">START</button>
+    <button id="stopBtn">STOP</button>
+  </div>
+<script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const startBtn = document.getElementById("startBtn");
+  const stopBtn = document.getElementById("stopBtn");
+
+  const rocketX = canvas.width / 2;
+
+  let rocketY;
+  let gone = false;
+  let clapsActive = false;
+  let clapInterval = null;
+  let animationId = null;
+  let isAnimating = false;
+  const rocketVy = -2.1;
+
+  function drawNuriho(y) {
+    ctx.save();
+    ctx.translate(rocketX, y);
+
+    ctx.fillStyle = "#e9eaea";
+    ctx.fillRect(-28, -285, 56, 340);
+
+    ctx.fillStyle = "#e74c3c";
+    ctx.fillRect(-28, 46, 56, 12);
+
+    ctx.beginPath();
+    ctx.ellipse(0, -285, 28, 32, 0, Math.PI, 0, true);
+    ctx.closePath();
+    ctx.fill();
+
+    for (let i = -18; i <= 18; i += 12) {
+      ctx.beginPath();
+      ctx.arc(i, 60, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#74797e";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(i, 67);
+      ctx.quadraticCurveTo(i + 4, 82 + Math.random() * 10, i, 99 + Math.random() * 55);
+      ctx.quadraticCurveTo(i - 4, 82 + Math.random() * 10, i, 67);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(255,180,41,${0.62 + Math.random() * 0.38})`;
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = "#101336";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-16, -185);
+    ctx.lineTo(16, -185);
+    ctx.stroke();
+
+    ctx.font = "19px sans-serif";
+    ctx.fillStyle = "#252f68";
+    ctx.textAlign = "center";
+
+    ctx.fillText("KARI", 0, -155);
+    ctx.fillText("대한민국", 0, -120);
+
+    ctx.restore();
+  }
+
+  function createClap() {
+    const div = document.createElement("div");
+    div.textContent = "👏";
+    div.className = "clap";
+    div.style.left = window.innerWidth / 2 + (Math.random() * 200 - 100) + "px";
+    div.style.top = window.innerHeight / 2 + (Math.random() * 100 - 50) + "px";
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 2200);
+  }
+
+  function spawnClaps() {
+    if (!clapsActive) return;
+    for (let i = 0; i < 15; i++) createClap();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!gone) {
+      drawNuriho(rocketY);
+      rocketY += rocketVy;
+      if (rocketY < -390) {
+        gone = true;
+        clapsActive = true;
+        if (clapInterval) clearInterval(clapInterval);
+        clapInterval = setInterval(spawnClaps, 300);
+      }
+    }
+
+    animationId = requestAnimationFrame(animate);
+  }
+
+  startBtn.onclick = () => {
+    if (!isAnimating) {
+      rocketY = canvas.height - 140;
+      gone = false;
+      clapsActive = false;
+      if (clapInterval) clearInterval(clapInterval);
+      animate();
+      isAnimating = true;
+    }
+  };
+
+  stopBtn.onclick = () => {
+    if (isAnimating) {
+      cancelAnimationFrame(animationId);
+      isAnimating = false;
+    }
+    clapsActive = false;
+    if (clapInterval) clearInterval(clapInterval);
+  };
+</script>
+</body>
+</html>
